@@ -1,13 +1,9 @@
-import moment from "moment";
 import type { Route } from "./+types/project";
-import { Link, useOutletContext } from "react-router";
-import Iconify from "~/components/Iconify";
-import { RUNTIMES_LOGOS } from "~/consts";
+import { Link } from "react-router";
 import { getProjectById } from "~/services/project_service";
 import { listApps } from "~/services/app_service";
-import { useState } from "react";
-import { textContainsQuery } from "~/helpers/utils";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
+import AppCard from "~/components/app_card";
 
 export async function clientLoader({ params }: Route.LoaderArgs) {
     const projectId = params.project_id;
@@ -28,10 +24,8 @@ export async function clientLoader({ params }: Route.LoaderArgs) {
 }
 
 export default function Project({ params, loaderData }: Route.ComponentProps) {
-    const [query, setQuery] = useState("");
-
     const project = loaderData.project;
-    const apps = loaderData.apps.filter(app => textContainsQuery(app.name, query));
+    const apps = loaderData.apps;
 
     return (
         <div className="w-full flex flex-col gap-8 px-16 py-8 overflow-auto">
@@ -54,19 +48,7 @@ export default function Project({ params, loaderData }: Route.ComponentProps) {
                 <div className="w-full flex flex-col gap-2">
                     {
                         apps.map((app, index) => {
-                            return (
-                                <Link to={`/projects/${params.project_id}/apps/${app.id}`} key={index} className="w-full flex flex-col border border-border hover:shadow-lg cursor-pointer rounded-lg px-8 py-4 gap-1">
-                                    <div className="flex items-center gap-2">
-                                        <div className="text-balance font-semibold hover:underline">{app.name}</div>
-                                        <div className="flex items-center gap-1">
-                                            <Iconify icon={RUNTIMES_LOGOS[app.runtime]} size={16} />
-                                            <div className="text-black text-xs">{app.runtime}</div>
-                                        </div>
-                                        <div className="grow"></div>
-                                        <div className="text-gray-600 text-xs">{moment(app.created_at).format("dddd DD, MMMM YYYY HH:MM:ss")}</div>
-                                    </div>
-                                </Link>
-                            )
+                            return <AppCard key={index} project_id={params.project_id} app={app} />
                         })
                     }
                 </div>

@@ -6,9 +6,15 @@ import Iconify from "~/components/Iconify";
 import { BUILD_STATUS_COLORS, BUILD_STATUS_ICONS, DEPLOYMENT_STATUS_COLORS, DEPLOYMENT_STATUS_ICONS, RUNTIMES_LOGOS } from "~/consts";
 import moment from "moment";
 import { toActivityList } from "../helpers/utils";
+import ActivityCard from "~/components/activity_card";
+import ActivityList from "~/components/ActivityList";
 
 export default function App({ params }: Route.ComponentProps) {
-    const { isLoading, app, deployments, builds, loadApp, reDeployApp, deletedAppHandler } = useApp(params.project_id, params.app_id as string);
+    const {
+        isLoading,
+        app, deployments, builds,
+        loadApp, reDeployApp,
+    } = useApp(params.project_id, params.app_id);
 
     const reDeployHandler = () => {
         reDeployApp();
@@ -40,11 +46,7 @@ export default function App({ params }: Route.ComponentProps) {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <div onClick={deletedAppHandler} className="w-fit flex items-center gap-2 text-white bg-black px-8 py-2 cursor-pointer active:scale-105 select-none duration-300 hover:bg-red-500">
-                                        <Iconify icon="material-symbols:delete-outline" />
-                                        <div>Delete</div>
-                                    </div>
-                                    <div onClick={reDeployHandler} className="w-fit text-white bg-black px-8 py-2 cursor-pointer active:scale-105 select-none duration-300 hover:bg-red-500">ReDeploy</div>
+                                    <div onClick={reDeployHandler} className="w-fit text-white bg-black px-8 py-2 cursor-pointer active:scale-105 select-none duration-300 hover:bg-red-500 rounded-lg">ReDeploy</div>
                                 </div>
                             </div>
 
@@ -59,45 +61,7 @@ export default function App({ params }: Route.ComponentProps) {
                                 </div>
                             </div>
 
-                            {/* <div className="text-black text-xs font-semibold">Building Status: <span className="text-green-700">{app.build.status}</span></div>
-                            <div className="text-black text-xs font-semibold">Deployment Status: <span className="text-green-700">{app.build.deployment.status}</span></div>
-                            <div className="text-black text-xs font-semibold">Build Command: npm run {app.build_cmd}</div>
-                            <div className="text-black text-xs font-semibold">Start Command: npm run {app.start_cmd}</div>
-                            <div className="w-full bg-black text-white text-xs p-2 whitespace-pre">Logs...</div>
-                             */}
-
-                            <div className="w-full flex flex-col border border-gray-400">
-                                {
-                                    toActivityList(builds, deployments).map((activity, index) => {
-                                        const isDeployment = activity.type == "deployment";
-
-                                        return (
-                                            <div key={index} className="flex items-center border-b last:border-b-0 border-gray-400 p-4">
-                                                {
-                                                    isDeployment ? (
-                                                        <div className={`flex items-center gap-1 ${DEPLOYMENT_STATUS_COLORS[activity.status]} px-4`}>
-                                                            <Iconify icon={DEPLOYMENT_STATUS_ICONS[activity.status]} />
-                                                        </div>
-                                                    ) : (
-                                                        <div className={`flex items-center gap-1 ${BUILD_STATUS_COLORS[activity.status]} px-4`}>
-                                                            <Iconify icon={BUILD_STATUS_ICONS[activity.status]} />
-                                                        </div>
-                                                    )
-                                                }
-                                                {
-                                                    isDeployment ? (
-                                                        <div className="text-sm text-gray-900">Deploy live for <span className="underline cursor-pointer hover:text-purple-800">{activity.build_id}</span></div>
-                                                    ) : (
-                                                        <div className="text-sm text-gray-900">Build {activity.status} <a className="underline cursor-pointer hover:text-purple-800">{activity.commit_hash}</a></div>
-                                                    )
-                                                }
-                                                <div className="grow"></div>
-                                                <div className="text-xs text-gray-600">{moment(activity.created_at).fromNow()}</div>
-                                            </div>
-                                        );
-                                    })
-                                }
-                            </div>
+                            <ActivityList activities={toActivityList(builds, deployments)} />
                         </div>
                     )
                 }

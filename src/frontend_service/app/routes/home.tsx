@@ -1,12 +1,10 @@
 import type { Route } from "./+types/home";
 import { Link } from "react-router";
-import moment from "moment";
-import Iconify from "~/components/Iconify";
 import { getUserProjects } from "~/services/project_service";
 import { useState } from "react";
 import { textContainsQuery } from "~/helpers/utils";
-import { Icon } from "@iconify/react";
-import { Calendar, Layers, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import ProjectCard from "~/components/project_card";
 
 export function meta({ }: Route.MetaArgs) {
   return [
@@ -58,25 +56,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {
           projects.map((project, index) => {
-            return (
-              <Link to={`/projects/${project.id}`} key={index} className="flex flex-col border border-border cursor-pointer hover:shadow-lg hover:drop-shadow-switch-background rounded-lg px-4 py-4 gap-4">
-                <div className="flex items-center gap-2">
-                  <div className="text-balance text-lg hover:underline">{project.name}</div>
-                  <div className="grow"></div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 text-sm text-foreground">
-                    <Layers className="w-4 h-4" />
-                    <span>{project.apps_count}</span>
-                    <span className="text-muted-foreground">{project.apps_count === 1 ? "app" : "apps"}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-foreground">
-                    <Calendar className="w-4 h-4" />
-                    <span>Created {moment(project.created_at).fromNow()}</span>
-                  </div>
-                </div>
-              </Link>
-            )
+            return <ProjectCard key={index} project={project} />
           })
         }
       </div>
