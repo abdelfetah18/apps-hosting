@@ -5,6 +5,7 @@ import Iconify from "../Iconify";
 import { FocusRegion } from "../focus_region";
 import { useFocusManager } from "../focus_manager";
 import { signOut } from "~/services/auth_service";
+import { LogOut, Settings, User } from "lucide-react";
 
 export default function HeaderWrapper({ params }: Route.ComponentProps) {
     const navigate = useNavigate();
@@ -25,7 +26,7 @@ export default function HeaderWrapper({ params }: Route.ComponentProps) {
 
     return (
         <div className="w-full h-screen overflow-auto flex flex-col items-center">
-            <div className="w-full flex items-center justify-between px-8 py-2 border-b border-gray-300">
+            <div className="w-full flex items-center justify-between px-8 py-4 border-b border-gray-300">
                 <div className="flex items-center gap-4">
                     <Link to="/">Logo</Link>
                     <div className="flex items-center gap-1">
@@ -34,22 +35,25 @@ export default function HeaderWrapper({ params }: Route.ComponentProps) {
                         <div className="text-xs text-gray-700 underline">{params.app_id}</div>
                     </div>
                 </div>
-                <div className="w-8 h-8 relative">
-                    <img src={DEFAULT_PROFILE_PICTURE} className="w-full h-full object-cover rounded-full cursor-pointer" onClick={() => { isOpen ? setActiveRegion("") : setActiveRegion(modelId) }} data-focus-region />
-                    <FocusRegion id={modelId} className="absolute top-full my-2 right-0 border border-gray-300 shadow-2xl bg-white flex flex-col py-4">
-                        <div className="w-full flex items-center gap-2 px-8">
-                            <div className="h-10 w-10 rounded-full bg-gray-300"></div>
-                            <div>
-                                <div className="">{outletData.user.username}</div>
-                                <div className="text-xs">{outletData.user.email}</div>
-                            </div>
+                <div className="relative flex flex-row items-center gap-2">
+                    <div className="text-right">
+                        <p className="text-sm font-medium text-foreground">{outletData.user.username}</p>
+                        <p className="text-xs text-muted-foreground">{outletData.user.email}</p>
+                    </div>
+                    <img src={DEFAULT_PROFILE_PICTURE} className="size-10 object-cover rounded-full cursor-pointer" onClick={() => { isOpen ? setActiveRegion("") : setActiveRegion(modelId) }} data-focus-region />
+                    <FocusRegion id={modelId} className="absolute w-54 top-full my-2 right-0 border border-gray-300 shadow-2xl bg-white flex flex-col rounded-lg">
+                        <div className="px-3 py-2 text-sm font-medium">My Account</div>
+                        <div className="w-full h-px bg-border"></div>
+                        <div className="flex flex-col">
+                            <Link to={"/user/settings"}
+                                className="w-full flex items-center gap-2 text-sm text-foreground px-3 py-2 cursor-pointer hover:underline">
+                                <Settings className="w-4 h-4" />
+                                <span>Settings</span>
+                            </Link>
                         </div>
-                        <Link to={"/user/settings"} className="w-full flex items-center gap-2 text-sm border-b border-gray-300 py-4 px-8 cursor-pointer hover:underline">
-                            <Iconify icon="quill:cog-alt" size={20} />
-                            <div className="font-medium">Account setting</div>
-                        </Link>
-                        <div onClick={signOutHandler} className="w-full flex items-center gap-2 text-sm py-4 px-8 cursor-pointer hover:underline ">
-                            <Iconify icon="material-symbols:logout-rounded" size={20} />
+                        <div className="w-full h-px bg-border"></div>
+                        <div onClick={signOutHandler} className="w-full flex items-center gap-2 text-sm px-3 py-2 cursor-pointer hover:underline ">
+                            <LogOut className="w-4 h-4" />
                             <div className="font-medium">Sign Out</div>
                         </div>
                     </FocusRegion>

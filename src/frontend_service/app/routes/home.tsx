@@ -5,6 +5,8 @@ import Iconify from "~/components/Iconify";
 import { getUserProjects } from "~/services/project_service";
 import { useState } from "react";
 import { textContainsQuery } from "~/helpers/utils";
+import { Icon } from "@iconify/react";
+import { Calendar, Layers, Plus, Search } from "lucide-react";
 
 export function meta({ }: Route.MetaArgs) {
   return [
@@ -29,33 +31,51 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const projects = loaderData.projects.filter(project => textContainsQuery(project.name, query));
 
   return (
-    <div className="w-5/6 flex flex-col gap-4 p-8">
-      <div className="text-black text-xl font-semibold">Your Projects</div>
+    <div className="w-5/6 flex flex-col gap-6 p-8">
+      <div className="w-full flex flex-col gap-2">
+        <h1 className="text-3xl font-semibold text-foreground">Projects</h1>
+        <p className="text-muted-foreground">
+          Manage and organize your projects and applications
+        </p>
+      </div>
+
       <div className="w-full flex items-center gap-4">
-        <Link to={"/projects/create"} className="w-fit bg-purple-700 px-8 py-1 rounded-lg text-sm text-white font-medium">New Project</Link>
-        <div className="flex items-center gap-2 text-sm border border-gray-400 rounded-lg px-4 py-1">
-          <Iconify icon="tabler:search" />
+        <div className="flex items-center bg-input-background rounded-lg px-3 py-2 gap-2">
+          <Search className="w-5 h-5 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search for an app"
-            className="outline-none border-none"
+            placeholder="Search projects..."
+            className="w-96 outline-none border-none"
             value={query}
             onChange={(ev) => setQuery(ev.target.value)}
           />
         </div>
+        <Link to={"/projects/create"} className="flex flex-row items-center gap-2 bg-foreground text-primary-foreground px-3 py-2 rounded-lg">
+          <Plus className="w-5 h-5" />
+          <div>New Project</div>
+        </Link>
       </div>
-      <div className="w-full grid grid-cols-3 gap-2">
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {
           projects.map((project, index) => {
             return (
-              <div key={index} className="flex flex-col border border-gray-300 rounded-lg px-4 py-4 gap-1">
+              <Link to={`/projects/${project.id}`} key={index} className="flex flex-col border border-border cursor-pointer hover:shadow-lg hover:drop-shadow-switch-background rounded-lg px-4 py-4 gap-4">
                 <div className="flex items-center gap-2">
-                  <Link to={`/projects/${project.id}`} className="text-balance font-semibold hover:underline">{project.name}</Link>
+                  <div className="text-balance text-lg hover:underline">{project.name}</div>
                   <div className="grow"></div>
-                  <div className="text-gray-600 text-xs">{moment(project.created_at).fromNow()}</div>
                 </div>
-                <div className="text-xs text-gray-500">{project.apps_count} Apps</div>
-              </div>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-sm text-foreground">
+                    <Layers className="w-4 h-4" />
+                    <span>{project.apps_count}</span>
+                    <span className="text-muted-foreground">{project.apps_count === 1 ? "app" : "apps"}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-foreground">
+                    <Calendar className="w-4 h-4" />
+                    <span>Created {moment(project.created_at).fromNow()}</span>
+                  </div>
+                </div>
+              </Link>
             )
           })
         }
