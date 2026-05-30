@@ -21,7 +21,7 @@ spec:
               memory: "128Mi"
               cpu: "250m"
           imagePullPolicy: Always
-          image: 192.168.49.2:5000/go-artifcat:dev
+          image: docker-registry.apps-hosting.com/go-artifcat:dev
           envFrom:
             - secretRef:
                 name: go-registry-secret

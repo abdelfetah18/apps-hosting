@@ -1,5 +1,5 @@
 images:
-  repository: 192.168.49.2:5000
+  repository: docker-registry.apps-hosting.com
   # Overrides the image tag whose default is the chart appVersion.
   tag: "dev"
 

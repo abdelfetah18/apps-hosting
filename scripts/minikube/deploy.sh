@@ -16,7 +16,8 @@ services=(
   "golang:project_service"
   "react:frontend_service"
 )
-registry_url="$(minikube ip):5000/"
+
+registry_url="docker-registry.apps-hosting.com/"
 private_goproxy=go-registry.apps-hosting.com
 
 # Helpers

@@ -27,15 +27,33 @@ check_minikube_status() {
 # 1. Run minikube
 if ! check_minikube_status; then
     # Start minikube
-    minikube start --embed-certs --insecure-registry="192.168.49.2:5000,docker-registry:5000"
+    minikube start --embed-certs --insecure-registry="docker-registry.apps-hosting.com"
 
 # 2. Install ingress & registry
     # Enable ingress
     minikube addons enable ingress
 
-    # Enable Registry
-    minikube addons enable registry
+    # Wait for ingress to be ready
+    kubectl wait \
+      --namespace ingress-nginx \
+      --for=condition=Ready pod \
+      --selector=app.kubernetes.io/component=controller \
+      --timeout=300s
 fi
+
+
+# Deploy tls config (ssl certificates)
+echo "Installing ssl..."
+if ! kubectl create secret tls tls-apps-hosting.com --key "config/tls/apps-hosting.com-key.pem" --cert "config/tls/apps-hosting.com.pem"; then
+    echo "Failed to create tls secret"
+fi
+if ! kubectl create secret tls tls-wildcard.apps-hosting.com --key "config/tls/_wildcard.apps-hosting.com-key.pem" --cert "config/tls/_wildcard.apps-hosting.com.pem"; then
+    echo "Failed to create tls-wildcard secret"
+fi
+
+# Deploy docker registry
+helm repo add twuni https://twuni.github.io/docker-registry.helm --force-update
+helm install docker-registry -f infrastructure/docker-registry/values.yaml twuni/docker-registry
 
 # 3. Deploy Artifcat Registry (GoLang)
 #   - deploy minio
@@ -47,25 +65,12 @@ if ! kubectl create secret generic "go-registry-secret" --from-env-file="./infra
   echo "go-registry-secret already exists"
 fi
 
-docker build -t 192.168.49.2:5000/go-artifcat:dev "./infrastructure/go-registry"
-docker push 192.168.49.2:5000/go-artifcat:dev
+docker build -t docker-registry.apps-hosting.com/go-artifcat:dev "./infrastructure/go-registry"
+docker push docker-registry.apps-hosting.com/go-artifcat:dev
 kubectl apply -f ./infrastructure/go-registry/deployment/deployment.yaml
-
-# 4. Deploy tls config (ssl certificates)
-echo "Installing ssl..."
-if ! kubectl create secret tls tls-apps-hosting.com --key "config/tls/apps-hosting.com-key.pem" --cert "config/tls/apps-hosting.com.pem"; then
-    echo "Failed to create tls secret"
-fi
-if ! kubectl create secret tls tls-wildcard.apps-hosting.com --key "config/tls/_wildcard.apps-hosting.com-key.pem" --cert "config/tls/_wildcard.apps-hosting.com.pem"; then
-    echo "Failed to create tls-wildcard secret"
-fi
 
 # 5. Deply grafana UI only
 helm repo add grafana https://grafana.github.io/helm-charts --force-update
 helm install my-grafana grafana/grafana
 helm install tempo grafana/tempo
 kubectl apply -f ./infrastructure/grafana/ingress.yaml
-
-# Deploy docker registry
-helm repo add twuni https://twuni.github.io/docker-registry.helm --force-update
-helm install docker-registry -f infrastructure/docker-registry/values.yaml twuni/docker-registry
