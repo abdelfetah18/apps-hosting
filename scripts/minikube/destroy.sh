@@ -1,53 +1,45 @@
 #!/bin/bash
 
-# Exit immediately if any command fails
-set -e
+VERBOSE=false
 
-# Helpers
-check_minikube_status() {
-  local status
-  status=$(minikube status 2>/dev/null)
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -v|--verbose)
+            VERBOSE=true
+            shift
+            ;;
+        *)
+            echo "Unknown option: $1"
+            echo "Usage: $0 [--verbose|-v]"
+            exit 1
+            ;;
+    esac
+done
 
-  if [[ $? -ne 0 ]]; then
-    echo "Minikube is not installed or not accessible in PATH."
-    return 2
-  fi
-
-  if echo "$status" | grep -q "host: Running" &&
-     echo "$status" | grep -q "kubelet: Running" &&
-     echo "$status" | grep -q "apiserver: Running"; then
-    return 0
-  else
-    echo "Minikube is not fully running."
-    echo "$status"
-    return 1
-  fi
+run() {
+    if $VERBOSE; then
+        "$@" 2>&1 | sed 's/^/    /'
+        return ${PIPESTATUS[0]}
+    else
+        "$@" >/dev/null 2>&1
+    fi
 }
 
-# 1. Check if minikube is running
-if ! check_minikube_status; then
-    echo "Error: Minikube is not running."
-fi
+echo "[*] Removing Helm releases..."
+run bash -c 'helm list -q | xargs -r -n1 helm uninstall' || echo "    No Helm releases found."
 
-# 3. Delete Artifcat Registry (GoLang)
-echo "[*] Deleting Artifcat Registry (GoLang)..."
-helm uninstall object-storage
-kubectl delete secret go-registry-secret
-kubectl delete -f ./infrastructure/go-registry/deployment/deployment.yaml
+echo "[*] Removing Go registry..."
+run kubectl delete secret go-registry-secret || echo "    Secret 'go-registry-secret' not found."
+run kubectl delete -f ./infrastructure/go-registry/deployment/deployment.yaml || echo "    Go registry deployment not found."
 
-# 4. Deleting tls config (ssl certificates)
-echo "[*] Deleting tls secrets..."
-kubectl delete secret tls-apps-hosting.com tls-wildcard.apps-hosting.com
+echo "[*] Removing TLS secrets..."
+run kubectl delete secret tls-apps-hosting.com tls-wildcard.apps-hosting.com || echo "    TLS secrets not found."
 
-# 5. Delete grafana UI only
-helm uninstall my-grafana
-helm uninstall tempo
-kubectl delete -f ./infrastructure/grafana/ingress.yaml
+echo "[*] Removing Grafana..."
+run kubectl delete -f ./infrastructure/grafana/ingress.yaml || echo "    Grafana resources not found."
 
-# 6. Delete docker-registry
-helm uninstall docker-registry
+echo "[*] Stopping Minikube..."
+run minikube stop || echo "    Minikube is already stopped."
 
-# 7. Stop minikube
-minikube stop
-
-echo "[*] Done."
+echo "[*] Cleanup complete."
