@@ -28,7 +28,10 @@ export default function HeaderWrapper({ params }: Route.ComponentProps) {
         <div className="w-full h-screen overflow-auto flex flex-col items-center">
             <div className="w-full flex items-center justify-between px-8 py-4 border-b border-gray-300">
                 <div className="flex items-center gap-4">
-                    <Link to="/">Logo</Link>
+                    <Link to="/" className="flex items-center gap-2">
+                        <img src="/logo.png" className="h-8" />
+                        <div className="font-bold text-xl">Apps Hosting</div>
+                    </Link>
                     <div className="flex items-center gap-1">
                         <Link to={`/projects/${params.project_id}`} className="text-xs text-gray-700 underline">{params.project_id}</Link>
                         <div>{"/"}</div>
