@@ -35,3 +35,11 @@ spec:
   ports:
     - port: 8080
       targetPort: 8080
+---
+apiVersion: jetstream.nats.io/v1beta2
+kind: Stream
+metadata:
+  name: project-stream
+spec:
+  name: PROJECT_STREAM
+  subjects: ["PROJECT_DELETED"]

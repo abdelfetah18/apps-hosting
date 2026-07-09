@@ -89,3 +89,11 @@ spec:
     - port: 8081  # TODO: This port is used to allow the builder job to download source code, instead use MiniO for better storage
       targetPort: 8081
       name: http-server
+---
+apiVersion: jetstream.nats.io/v1beta2
+kind: Stream
+metadata:
+  name: build-stream
+spec:
+  name: BUILD_STREAM
+  subjects: ["BUILD_COMPLETED", "BUILD_FAILED"]

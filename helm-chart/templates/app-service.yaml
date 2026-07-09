@@ -36,3 +36,11 @@ spec:
   ports:
     - port: 8080
       targetPort: 8080
+---
+apiVersion: jetstream.nats.io/v1beta2
+kind: Stream
+metadata:
+  name: app-stream
+spec:
+  name: APP_STREAM
+  subjects: ["APP_CREATED", "APP_DELETED"]
