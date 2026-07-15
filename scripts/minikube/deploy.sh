@@ -102,6 +102,8 @@ install_nats() {
     return 1
   fi
 
+  kubectl apply -f https://github.com/nats-io/nack/releases/latest/download/crds.yml
+
   return 0
 }
 
