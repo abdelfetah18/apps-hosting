@@ -37,3 +37,27 @@ export async function userGithubCallback(code: string): Promise<Result<string, s
     }
 }
 
+export async function updateUserProfile(updateUserForm: UpdateUserForm): Promise<Result<string, User>> {
+    try {
+        const formData = new FormData();
+
+        formData.set("username", updateUserForm.username);
+        formData.set("email", updateUserForm.email);
+
+        if (updateUserForm.profile_image) {
+            formData.set("profile_image", updateUserForm.profile_image);
+        }
+
+        const response = await axios.patch("/user", formData);
+
+        if (response.data.status === "error") {
+            return Result.failure(response.data.message!);
+        }
+
+        return Result.success(response.data.data!);
+    } catch (error) {
+        const err = error as AxiosError<any>;
+        console.error(err.response?.data.message);
+        return Result.failure(err.response?.data.message);
+    }
+}

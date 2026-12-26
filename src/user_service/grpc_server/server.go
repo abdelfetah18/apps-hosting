@@ -138,6 +138,7 @@ func (server *GRPCUserServiceServer) Auth(ctx context.Context, authRequest *user
 			Id:                 user.Id,
 			Username:           user.Username,
 			Email:              user.Email,
+			ProfileImageKey:    user.ProfileImageKey,
 			GithubAppInstalled: user.GithubAppInstalled,
 			CreatedAt:          data.User.CreatedAt.String(),
 		},
@@ -379,5 +380,45 @@ func (server *GRPCUserServiceServer) GetGithubUserAccessToken(ctx context.Contex
 
 	return &user_service_pb.GetGithubUserAccessTokenRespone{
 		GithubUserAccessToken: user.GithubAccessToken,
+	}, nil
+}
+
+func (server *GRPCUserServiceServer) UpdateProfile(ctx context.Context, updateProfileRequest *user_service_pb.UpdateProfileRequest) (*user_service_pb.UpdateProfileRespone, error) {
+	span := trace.SpanFromContext(ctx)
+
+	span.SetAttributes(attribute.String("user.id", updateProfileRequest.UserId))
+
+	user, err := server.UserRepository.UpdateUserProfile(
+		ctx,
+		updateProfileRequest.UserId,
+		updateProfileRequest.Username,
+		updateProfileRequest.Email,
+		updateProfileRequest.ProfileImageKey,
+	)
+
+	if err == repositories.ErrUsernameInUse {
+		span.SetAttributes(attribute.String("error", err.Error()))
+		return nil, status.Error(codes.AlreadyExists, err.Error())
+	}
+
+	if err == repositories.ErrEmailInUse {
+		span.SetAttributes(attribute.String("error", err.Error()))
+		return nil, status.Error(codes.AlreadyExists, err.Error())
+	}
+
+	if err != nil {
+		server.Logger.LogError(err.Error())
+		span.SetAttributes(attribute.String("error", err.Error()))
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &user_service_pb.UpdateProfileRespone{
+		User: &user_service_pb.User{
+			Id:              user.Id,
+			Username:        user.Username,
+			Email:           user.Email,
+			ProfileImageKey: user.ProfileImageKey,
+			CreatedAt:       user.CreatedAt.String(),
+		},
 	}, nil
 }

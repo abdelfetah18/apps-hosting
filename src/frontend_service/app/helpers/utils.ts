@@ -22,3 +22,8 @@ export function textContainsQuery(text: string, query: string): boolean {
 
     return normalize(text).includes(normalize(query));
 }
+
+
+export function getPublicMediaUrl(assetId: string): string {
+    return `https://api.apps-hosting.com/media/public?asset_id=${assetId}`;
+}

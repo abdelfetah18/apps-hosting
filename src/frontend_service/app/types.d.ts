@@ -19,10 +19,17 @@ interface User {
     id: string;
     username: string;
     email: string;
+    profile_image_key: string;
     github_app_installed: string;
     github_access_token: string;
     github_refresh_token: string;
     created_at: string;
+}
+
+interface UpdateUserForm {
+    username: string;
+    email: string;
+    profile_image: File | undefined;
 }
 
 interface UserSession {

@@ -12,6 +12,7 @@ service UserService {
     rpc GetGithubRepositories(GetGithubRepositoriesRequest) returns (GetGithubRepositoriesResponse);
     rpc ExchangeGitHubCodeForToken(ExchangeGitHubCodeForTokenRequest) returns  (ExchangeGitHubCodeForTokenResponse);
     rpc GetGithubUserAccessToken(GetGithubUserAccessTokenRequest) returns  (GetGithubUserAccessTokenRespone);
+    rpc UpdateProfile(UpdateProfileRequest) returns  (UpdateProfileRespone);
     rpc Health(HealthRequest) returns (HealthResponse);
 }
 
@@ -19,10 +20,11 @@ message User {
     string id = 1;
     string username = 2;
     string email = 3;
-    bool   github_app_installed = 4;
-    string github_access_token = 5;
-    string github_refresh_token = 6;
-    string created_at = 7;
+    string profile_image_key = 4;
+    bool   github_app_installed = 5;
+    string github_access_token = 6;
+    string github_refresh_token = 7;
+    string created_at = 8;
 }
 
 message GithubRepository {
@@ -95,6 +97,16 @@ message GetGithubUserAccessTokenRequest {
 }
 message GetGithubUserAccessTokenRespone {
     string github_user_access_token = 1;
+}
+
+message UpdateProfileRequest {
+    string user_id = 1;
+    string username = 2;
+    string email = 3;
+    string profile_image_key = 4;
+}
+message UpdateProfileRespone {
+    User user = 1;
 }
 
 message HealthRequest {};

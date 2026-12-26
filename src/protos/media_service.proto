@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package media_service;
+
+option go_package = "proto/media_service_pb;media_service_pb";
+
+service MediaService {
+    rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {};
+
+message HealthResponse {
+    string status = 1;
+    string message = 2;
+}

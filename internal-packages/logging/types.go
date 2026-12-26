@@ -42,6 +42,7 @@ const (
 	ServiceGateway Service = "gateway_service"
 	ServiceLog     Service = "log_service"
 	ServiceProject Service = "project_service"
+	ServiceMedia   Service = "media_service"
 )
 
 type LogLabels struct {

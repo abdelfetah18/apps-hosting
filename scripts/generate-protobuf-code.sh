@@ -8,6 +8,7 @@ services=(
   "deploy_service"
   "log_service"
   "project_service"
+  "media_service"
 )
 
 skip_protos=(

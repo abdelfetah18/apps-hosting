@@ -75,6 +75,8 @@ func main() {
 	router.Handle("/health", http.HandlerFunc(gatewayHandler.HealthCheckHandler)).Methods("GET")
 
 	userRouter := router.PathPrefix("/user").Subrouter()
+	userRouter.Handle("", userHandler.AuthMiddleware(http.HandlerFunc(userHandler.UpdateUserHandler))).Methods("PATCH")
+	userRouter.Handle("/", userHandler.AuthMiddleware(http.HandlerFunc(userHandler.UpdateUserHandler))).Methods("PATCH")
 	userRouter.Handle("/auth", http.HandlerFunc(userHandler.AuthHandler)).Methods("GET")
 	userRouter.Handle("/sign_in", http.HandlerFunc(userHandler.SignInHandler)).Methods("POST")
 	userRouter.Handle("/sign_up", http.HandlerFunc(userHandler.SignUpHandler)).Methods("POST")
@@ -114,6 +116,9 @@ func main() {
 	appScoped.Handle("/builds", http.HandlerFunc(buildHandler.GetBuildsHandler)).Methods("GET")
 	appScoped.Handle("/deployments", http.HandlerFunc(deployHandler.GetDeploymentsHandler)).Methods("GET")
 	appScoped.Handle("/logs", http.HandlerFunc(logHandler.QueryLogsHandler)).Methods("GET")
+
+	mediaRouter := router.PathPrefix("/media").Subrouter()
+	mediaRouter.PathPrefix("/").Handler(http.StripPrefix("/media", gatewayHandler.ReverseProxyHandler(os.Getenv("MEDIA_SERVICE_BASE_URL"))))
 
 	// Start server
 	PORT := os.Getenv("PORT")

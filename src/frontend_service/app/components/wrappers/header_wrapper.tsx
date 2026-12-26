@@ -6,10 +6,11 @@ import { FocusRegion } from "../focus_region";
 import { useFocusManager } from "../focus_manager";
 import { signOut } from "~/services/auth_service";
 import { LogOut, Settings, User } from "lucide-react";
+import { getPublicMediaUrl } from "~/helpers/utils";
 
 export default function HeaderWrapper({ params }: Route.ComponentProps) {
     const navigate = useNavigate();
-    const outletData: UserSession = useOutletContext();
+    const userSession: UserSession = useOutletContext();
     const { activeRegion, setActiveRegion } = useFocusManager();
     const modelId = "user-profile";
     const isOpen = activeRegion == modelId;
@@ -40,10 +41,10 @@ export default function HeaderWrapper({ params }: Route.ComponentProps) {
                 </div>
                 <div className="relative flex flex-row items-center gap-2">
                     <div className="text-right">
-                        <p className="text-sm font-medium text-foreground">{outletData.user.username}</p>
-                        <p className="text-xs text-muted-foreground">{outletData.user.email}</p>
+                        <p className="text-sm font-medium text-foreground">{userSession.user.username}</p>
+                        <p className="text-xs text-muted-foreground">{userSession.user.email}</p>
                     </div>
-                    <img src={DEFAULT_PROFILE_PICTURE} className="size-10 object-cover rounded-full cursor-pointer" onClick={() => { isOpen ? setActiveRegion("") : setActiveRegion(modelId) }} data-focus-region />
+                    <img src={userSession.user?.profile_image_key ? getPublicMediaUrl(userSession.user.profile_image_key) : DEFAULT_PROFILE_PICTURE} className="size-10 object-cover rounded-full cursor-pointer" onClick={() => { isOpen ? setActiveRegion("") : setActiveRegion(modelId) }} data-focus-region />
                     <FocusRegion id={modelId} className="absolute w-54 top-full my-2 right-0 border border-gray-300 shadow-2xl bg-white flex flex-col rounded-lg">
                         <div className="px-3 py-2 text-sm font-medium">My Account</div>
                         <div className="w-full h-px bg-border"></div>
@@ -63,7 +64,7 @@ export default function HeaderWrapper({ params }: Route.ComponentProps) {
                 </div>
             </div>
             <div className="w-full h-full flex flex-col items-center overflow-auto">
-                <Outlet context={outletData} />
+                <Outlet context={userSession} />
             </div>
         </div>
     );

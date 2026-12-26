@@ -14,6 +14,7 @@ services=(
   "golang:deploy_service"
   "golang:log_service"
   "golang:project_service"
+  "golang:media_service"
   "react:frontend_service"
 )
 

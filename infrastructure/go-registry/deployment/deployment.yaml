@@ -72,7 +72,7 @@ spec:
             path: "/"
             backend:
               service:
-                name: object-storage-minio
+                name: object-storage-silo
                 port:
                   number: 9000
     - host: minio-ui.apps-hosting.com
@@ -82,6 +82,6 @@ spec:
             path: "/"
             backend:
               service:
-                name: object-storage-minio-console
+                name: object-storage-silo-console
                 port:
                   number: 9001

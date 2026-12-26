@@ -1,9 +1,15 @@
 package handlers
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"gateway/proto/user_service_pb"
+	"io"
+	"mime/multipart"
 	"net/http"
+	"os"
+	"strings"
 
 	"apps-hosting.com/messaging"
 	"go.opentelemetry.io/otel/attribute"
@@ -163,4 +169,127 @@ func (handler *UserHandler) GetGithubRepositoriesHandler(w http.ResponseWriter, 
 	}
 
 	messaging.WriteSuccess(w, "Github Repositories Fetched Successfully", getGithubRepositoriesResponse.GithubRepositories)
+}
+
+func (handler *UserHandler) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
+	span := trace.SpanFromContext(r.Context())
+
+	userId := r.URL.Query().Get("user_id")
+
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	username := r.FormValue("username")
+	email := r.FormValue("email")
+
+	if len(username) == 0 {
+		http.Error(w, "username field must not be empty", http.StatusBadRequest)
+		return
+	}
+
+	if len(email) == 0 {
+		http.Error(w, "email field must not be empty", http.StatusBadRequest)
+		return
+	}
+
+	var objectName string
+
+	file, header, err := r.FormFile("profile_image")
+	if err == nil {
+		defer file.Close()
+
+		var body bytes.Buffer
+		writer := multipart.NewWriter(&body)
+
+		part, err := writer.CreateFormFile("file", header.Filename)
+		if err != nil {
+			messaging.WriteError(w, http.StatusInternalServerError, "Failed to prepare profile image")
+			return
+		}
+
+		if _, err := io.Copy(part, file); err != nil {
+			messaging.WriteError(w, http.StatusInternalServerError, "Failed to read profile image")
+			return
+		}
+
+		if err := writer.Close(); err != nil {
+			messaging.WriteError(w, http.StatusInternalServerError, "Failed to prepare upload request")
+			return
+		}
+
+		mediaServiceURL := strings.TrimRight(
+			os.Getenv("MEDIA_SERVICE_BASE_URL"),
+			"/",
+		)
+
+		req, err := http.NewRequestWithContext(
+			r.Context(),
+			http.MethodPost,
+			mediaServiceURL+"/upload",
+			&body,
+		)
+		if err != nil {
+			messaging.WriteError(w, http.StatusInternalServerError, "Failed to create media request")
+			return
+		}
+
+		req.Header.Set("Content-Type", writer.FormDataContentType())
+
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			handler.Logger.LogError("Failed to upload profile image to media service")
+			handler.Logger.LogError(err.Error())
+
+			span.SetAttributes(attribute.String("error", err.Error()))
+
+			messaging.WriteError(w, http.StatusInternalServerError, "Failed to upload profile image")
+			return
+		}
+		defer resp.Body.Close()
+
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			messaging.WriteError(w, http.StatusInternalServerError, "Media service upload failed")
+			return
+		}
+
+		var uploadResponse messaging.HttpResponse[struct {
+			Key string `json:"key"`
+		}]
+
+		if err := json.NewDecoder(resp.Body).Decode(&uploadResponse); err != nil {
+			messaging.WriteError(w, http.StatusInternalServerError, "Invalid media service response")
+			return
+		}
+
+		objectName = uploadResponse.Data.Key
+
+	} else if !errors.Is(err, http.ErrMissingFile) {
+		messaging.WriteError(w, http.StatusBadRequest, "Invalid profile image")
+		return
+	}
+
+	updateProfileImageKeyResponse, err := handler.UserServiceClient.UpdateProfile(
+		r.Context(),
+		&user_service_pb.UpdateProfileRequest{
+			UserId:          userId,
+			Username:        username,
+			Email:           email,
+			ProfileImageKey: objectName,
+		},
+	)
+
+	if err != nil {
+		messaging.WriteError(w, http.StatusBadRequest, err.Error())
+		span.SetAttributes(attribute.String("error", err.Error()))
+		return
+	}
+
+	messaging.WriteSuccess(
+		w,
+		"User Profile Updated Successfully",
+		updateProfileImageKeyResponse.User,
+	)
 }

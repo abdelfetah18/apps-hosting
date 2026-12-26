@@ -57,8 +57,7 @@ helm install docker-registry -f infrastructure/docker-registry/values.yaml twuni
 
 # 3. Deploy Artifcat Registry (GoLang)
 #   - deploy minio
-helm repo add minio https://charts.min.io/ --force-update
-helm install object-storage -f infrastructure/go-registry/deployment/minio-values.yaml minio/minio
+helm install object-storage oci://ghcr.io/pgsty/charts/silo --version 7.3.5 -f infrastructure/go-registry/deployment/minio-values.yaml
 
 #   - deploy artifact
 if ! kubectl create secret generic "go-registry-secret" --from-env-file="./infrastructure/go-registry/.server.env"; then

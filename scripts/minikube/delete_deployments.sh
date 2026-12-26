@@ -43,6 +43,7 @@ services=(
     "log_service"
     "project_service"
     "frontend_service"
+    "media_service"
 )
 
 echo "[*] Removing Apps Hosting Helm release..."

@@ -5,8 +5,8 @@ go 1.24.0
 toolchain go1.24.3
 
 require (
-	apps-hosting.com/logging v0.0.1-20251127192047-9a4b3aa8018d
-	apps-hosting.com/messaging v0.0.1-20251127192047-9a4b3aa8018d
+	apps-hosting.com/logging v0.0.1-20260715180413-6c675f72c0e9
+	apps-hosting.com/messaging v0.0.1-20260715180413-6c675f72c0e9
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.63.0
 	k8s.io/api v0.34.1
 	k8s.io/apimachinery v0.34.1

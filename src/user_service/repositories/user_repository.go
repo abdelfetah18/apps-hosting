@@ -17,6 +17,7 @@ type User struct {
 	Username                    string    `bun:"username,unique" json:"username"`
 	Password                    string    `bun:"password" json:"-"`
 	Email                       string    `bun:"email,unique" json:"email"`
+	ProfileImageKey             string    `bun:"profile_image_key" json:"profile_image_key"`
 	GithubAppInstalled          bool      `bun:"github_app_installed" json:"github_app_installed"`
 	GithubAccessToken           string    `bun:"github_access_token" json:"github_access_token"`
 	GithhubAccessTokenExpiresAt time.Time `bun:"github_access_token_expires_at,default:null" json:"github_access_token_expires_at"`
@@ -142,6 +143,50 @@ func (repository *UserRepository) UpdateUserGithub(ctx context.Context, userId s
 		Exec(ctx)
 
 	if err != nil {
+		return nil, err
+	}
+
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
+		return nil, ErrUserNotFound
+	}
+
+	return &user, nil
+}
+
+func (repository *UserRepository) UpdateUserProfile(
+	ctx context.Context,
+	userId string,
+	username string,
+	email string,
+	profileImageKey string,
+) (*User, error) {
+	user := User{
+		ProfileImageKey: profileImageKey,
+	}
+
+	result, err := repository.Database.
+		NewUpdate().
+		Model(&user).
+		Column("profile_image_key").
+		Where("id = ?", userId).
+		Returning("*").
+		Exec(ctx)
+
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) {
+			switch pgErr.Code {
+			case "23505":
+				if pgErr.ConstraintName == "users_username_key" {
+					return nil, ErrUsernameInUse
+				}
+				if pgErr.ConstraintName == "users_email_key" {
+					return nil, ErrEmailInUse
+				}
+			}
+		}
+
 		return nil, err
 	}
 
